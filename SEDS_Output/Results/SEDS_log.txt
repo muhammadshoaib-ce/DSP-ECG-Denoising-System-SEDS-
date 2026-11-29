@@ -1,0 +1,200 @@
+SEDS run started: 29-Nov-2026 22:02:08 | MATLAB 23.2.0.2428915 (R2023b) Update 4
+Script revision 2: design on XValid, evaluation on XTest, exact-edge stopband check
+
+============ PART 1: LOAD AND VERIFY THE DATASET ============
+Data file: C:\Users\muham\Desktop\rev2\PhysionetMITBIH\PhysionetMITBIH\ECG.mat
+  TTest   cell  [2880 1]
+  TTrain  cell  [38400 1]
+  TValid  cell  [4800 1]
+  XTest   cell  [2880 1]
+  XTrain  cell  [38400 1]
+  XValid  cell  [4800 1]
+Total noisy segments in the dataset: 46080 (X = noisy, T = clean)
+Design split: XValid (Parts 2 to 4) | Evaluation split: XTest (Parts 8 to 13)
+
+Test split: 2880 segments of 1024 samples (3.41 s at 300 Hz)
+Input SNR levels measured from the data:
+   -1.00 dB : 960 segments
+    3.00 dB : 960 segments
+    7.00 dB : 960 segments
+Levels stored in blocks of 960 segments (same ECG at each level)
+Max difference of clean ECG between levels : 0.000e+00 mV
+Max error of "noise is a scaled copy"      : 8.882e-16 mV
+
+Validation split: 4800 segments of 1024 samples
+Input SNR levels measured from the data:
+   -2.50 dB : 960 segments
+    0.00 dB : 960 segments
+    2.50 dB : 960 segments
+    5.00 dB : 960 segments
+    7.50 dB : 960 segments
+Levels stored in blocks of 960 segments (same ECG at each level)
+Max difference of clean ECG between levels : 0.000e+00 mV
+Max error of "noise is a scaled copy"      : 1.776e-15 mV
+
+Offset from 0.005 mV grid (test split): clean 0.000000 | noisy 0.499999
+
+============ PART 2: TIME-DOMAIN ANALYSIS (validation split) ============
+Clean : min -3.060 | max 2.860 | mean -0.348 mV
+Noisy : min -5.624 | max 5.988 | mean -0.349 mV
+DC offset of clean segments: min -1.326 | max 1.139 | median -0.233 mV
+  Figure saved: fig01_time_domain_analysis.jpg
+
+============ PART 3: FREQUENCY-DOMAIN ANALYSIS (validation split) ============
+Frequency resolution: about fs/N = 0.293 Hz
+
+Frequency below which a share of power lies:
+   Share   Clean (Hz)   Noise (Hz)
+    1.0%         0.15         0.07
+    5.0%         0.51         0.15
+   50.0%         3.66         0.95
+   90.0%        13.33         4.98
+   95.0%        17.43         7.40
+   99.0%        26.29        23.14
+   99.9%        49.66        51.20
+
+Power per band (share of total) and band SNR per level:
+Band (Hz)        Clean %   Noise %   SNR@-2.5dB      SNR@0dB    SNR@2.5dB      SNR@5dB    SNR@7.5dB
+0 - 0.5             4.43     24.61       -12.21        -9.71        -7.21        -4.71        -2.21
+0.5 - 1             7.10     26.37       -10.46        -7.96        -5.46        -2.96        -0.46
+1 - 5              49.81     39.25        -3.73        -1.23         1.27         3.77         6.27
+5 - 15             31.05      7.99         1.13         3.63         6.13         8.63        11.13
+15 - 40             7.43      1.54         2.06         4.56         7.06         9.56        12.06
+40 - 100            0.18      0.21        -5.42        -2.92        -0.42         2.08         4.58
+100 - 150           0.01      0.02        -8.64        -6.14        -3.64        -1.14         1.36
+
+Powerline check (peak above nearby median, dB):
+    Freq      Noisy      Clean      Noise
+    50 Hz       8.41      12.08       0.19
+    60 Hz       0.70       0.51       0.47
+  Figure saved: fig02_frequency_domain_analysis.jpg
+
+============ PART 4: CUTOFF FREQUENCY SELECTION (validation split) ============
+Mean ideal SNR gain over all levels (dB): rows fL, columns fH
+   fL\fH      20      25      30      35      40      45      50      60
+    0.30    0.42    0.53    0.56    0.57    0.57    0.57    0.57    0.58
+    0.50    0.72    0.84    0.87    0.88    0.88    0.88    0.88    0.88
+    0.67    1.10    1.21    1.25    1.26    1.26    1.26    1.26    1.26
+    0.80    1.28    1.40    1.44    1.45    1.45    1.45    1.45    1.45
+    1.00    1.73    1.85    1.89    1.90    1.90    1.90    1.90    1.90
+    1.20    1.65    1.77    1.81    1.81    1.81    1.81    1.81    1.82
+    1.50    1.67    1.79    1.82    1.83    1.83    1.83    1.83    1.83
+    2.00    1.99    2.11    2.14    2.14    2.14    2.14    2.14    2.14
+    2.50    1.86    1.97    2.00    2.00    2.00    2.00    2.00    2.00
+Best mean gain: fL = 2.00 Hz, fH = 35 Hz -> 2.14 dB
+
+Ideal gain per level vs fL (fH = 35 Hz):
+      fL   -2.5 dB      0 dB    2.5 dB      5 dB    7.5 dB
+    0.30      0.74      0.70      0.63      0.50      0.28
+    0.50      1.16      1.09      0.97      0.76      0.42
+    0.67      1.70      1.59      1.40      1.07      0.54
+    0.80      1.98      1.84      1.60      1.22      0.60
+    1.00      2.79      2.54      2.14      1.50      0.55
+    1.20      3.01      2.66      2.10      1.25      0.06
+    1.50      3.33      2.87      2.15      1.10     -0.29
+    2.00      4.47      3.65      2.49      0.97     -0.86
+    2.50      4.96      3.81      2.31      0.50     -1.57
+
+Selected: fL = 1.00 Hz, fH = 40 Hz -> mean ideal gain 1.90 dB (grid best 2.14 dB)
+Selected pair, ideal gain per level (dB): 2.78 2.54 2.14 1.50 0.56
+Selected pair gives positive ideal gain at every level: 1
+  Figure saved: fig03_cutoff_selection.jpg
+
+============ PART 5: COMMON FILTER SPECIFICATION ============
+Stopband 0.5 Hz | passband 1.5 - 35 Hz | stopband 45 Hz
+Passband ripple <= 1 dB | stopband attenuation >= 20 dB
+
+============ PART 6: FIR DESIGN (KAISER WINDOW) ============
+kaiserord estimate: order 353, beta = 1.297, -6 dB cutoffs 1.00 and 40.00 Hz
+Final FIR: order 384 (385 taps) | group delay 192 samples = 0.640 s
+Measured: ripple 0.996 dB | stopband 1 21.00 dB | stopband 2 41.43 dB | overshoot -0.054 dB
+Largest coefficient 0.2600 | symmetric (linear phase): 1
+Exact stopband edges: 24.0734 dB at 0.5 Hz | 50.3255 dB at 45 Hz
+Worst-case stopband : 21.0000 dB | 41.4281 dB -> meets 20 dB, margin 1.0000 dB
+  Figure saved: fig04_FIR_frequency_response.jpg
+  Figure saved: fig05_FIR_time_response.jpg
+
+============ PART 7: IIR DESIGN (BUTTERWORTH) ============
+Single band-pass Butterworth: order 20 | settling (99.9% energy) 478 samples
+HP + LP cascade (selected)   : order 14 (3 + 11) | settling (99.9% energy) 171 samples
+Measured: ripple 0.772 dB | stopband 1 20.05 dB | stopband 2 20.01 dB | overshoot -0.559 dB
+Stable (all poles inside unit circle): 1 | largest pole radius 0.988802
+Impulse response below 1% of peak after sample 184
+Exact stopband edges: 20.0000 dB at 0.5 Hz | 20.0000 dB at 45 Hz
+Worst-case stopband : 20.0000 dB | 20.0000 dB -> meets 20 dB exactly (zero margin)
+Direct form check: pole radius from roots(a) 0.988802 | max passband difference vs SOS 0.000 dB
+  IIR group delay at  1.0 Hz:  126.1 samples
+  IIR group delay at  2.0 Hz:   39.3 samples
+  IIR group delay at  5.0 Hz:   12.8 samples
+  IIR group delay at 10.0 Hz:    9.8 samples
+  IIR group delay at 20.0 Hz:   10.1 samples
+  IIR group delay at 35.0 Hz:   18.2 samples
+IIR passband group delay: min 9.6 | max 69.5 samples
+  Figure saved: fig06_IIR_frequency_response.jpg
+  Figure saved: fig07_IIR_time_response.jpg
+  Figure saved: fig08_IIR_pole_zero.jpg
+  Figure saved: fig09_FIR_vs_IIR_filter_responses.jpg
+
+============ PART 8: FILTERING (causal filter, test split) ============
+IIR direct form vs SOS cascade: max difference 2.829e-07 mV
+
+============ PART 9: DELAY REMOVAL AND ALIGNMENT ============
+FIR: theoretical delay 192 | best shift on XValid 192 samples
+FIR: mean RMSE without delay removal 0.4964 mV | with delay removal 0.2305 mV (test)
+IIR: best shift on XValid 8 samples (val RMSE 0.3513 mV) | no shift val RMSE 0.4340 mV
+IIR settled at aligned sample 176
+Common evaluation window: samples 193 to 832 (640 samples = 2.13 s)
+  Figure saved: fig10_delay_and_alignment.jpg
+  Figure saved: fig11_error_vs_time.jpg
+
+============ PART 10: SNR AND RMSE EVALUATION ============
+Metrics computed for 2880 segments on the common window.
+
+============ PART 11: COMPARATIVE TABLES ============
+Performance table (common window: samples 193 to 832)
+     <strong>Level</strong>     <strong>SNR_in_dB</strong>    <strong>SNR_FIR_dB</strong>    <strong>SNR_IIR_dB</strong>    <strong>Gain_FIR_dB</strong>    <strong>Gain_IIR_dB</strong>    <strong>RMSE_in_mV</strong>    <strong>RMSE_FIR_mV</strong>    <strong>RMSE_IIR_mV</strong>    <strong>FIR_better_pct</strong>
+    <strong>_______</strong>    <strong>_________</strong>    <strong>__________</strong>    <strong>__________</strong>    <strong>___________</strong>    <strong>___________</strong>    <strong>__________</strong>    <strong>___________</strong>    <strong>___________</strong>    <strong>______________</strong>
+
+    "-1 dB"      -2.27         0.69         -1.81          2.96            0.47         0.4447        0.3199          0.412            91.3     
+    "3 dB"        1.73         3.97          0.05          2.25           -1.68         0.2806        0.2164         0.3308            96.4     
+    "7 dB"        5.73         6.78          1.24          1.05           -4.48          0.177        0.1553         0.2891            98.5     
+    "All"         1.73         3.81         -0.17          2.09            -1.9         0.3008        0.2305          0.344            95.4     
+
+Filter characteristics table
+    <strong>Filter</strong>           <strong>Method</strong>            <strong>Order</strong>    <strong>Mults_per_sample</strong>    <strong>Shift_samples</strong>    <strong>Shift_s</strong>    <strong>Linear_phase</strong>    <strong>GD_passband_min</strong>    <strong>GD_passband_max</strong>    <strong>Cutoff6dB_low_Hz</strong>    <strong>Cutoff6dB_high_Hz</strong>    <strong>Ripple_dB</strong>    <strong>Atten1_dB</strong>    <strong>Atten2_dB</strong>    <strong>Valid_samples</strong>
+    <strong>______</strong>    <strong>_____________________</strong>    <strong>_____</strong>    <strong>________________</strong>    <strong>_____________</strong>    <strong>_______</strong>    <strong>____________</strong>    <strong>_______________</strong>    <strong>_______________</strong>    <strong>________________</strong>    <strong>_________________</strong>    <strong>_________</strong>    <strong>_________</strong>    <strong>_________</strong>    <strong>_____________</strong>
+
+    "FIR"     "Kaiser window"           384           385                192           0.64        "yes"              192                192                  1                 39.99            0.996         21          41.43           640     
+    "IIR"     "Butterworth HP + LP"      14            29                  8          0.027        "no"               9.6               69.5                0.9                 39.14            0.772         20             20           840     
+
+Mean error power per band (all segments)
+        <strong>Band</strong>         <strong>Err_input_mV2</strong>    <strong>Err_FIR_mV2</strong>    <strong>Err_IIR_mV2</strong>    <strong>IIR_over_FIR_dB</strong>
+    <strong>_____________</strong>    <strong>_____________</strong>    <strong>___________</strong>    <strong>___________</strong>    <strong>_______________</strong>
+
+    "0 - 1 Hz"          0.05166         0.01196        0.03071            4.1      
+    "1 - 5 Hz"          0.05771         0.05102        0.11173            3.4      
+    "5 - 15 Hz"         0.01134         0.01131        0.01333           0.71      
+    "15 - 40 Hz"        0.00214         0.00213        0.00355           2.22      
+    "40 - 150 Hz"       0.00033         0.00022        0.00027            0.9      
+
+
+============ PART 12: FINAL OUTPUT FIGURES ============
+  Figure saved: fig12_output_Y_time_domain.jpg
+  Figure saved: fig13_output_Y_frequency_domain.jpg
+  Figure saved: fig14_performance_comparison.jpg
+
+============ PART 13: CONCLUSION (from the measured results) ============
+Mean SNR gain : FIR +2.09 dB | IIR -1.90 dB
+Mean RMSE     : input 0.3008 | FIR 0.2305 | IIR 0.3440 mV
+FIR output SNR higher than IIR in 95.4% of segments
+Better filter for noise suppression with signal preservation: FIR
+Cost per output sample: FIR 385 | IIR 29 multiplications
+Delay: FIR 0.640 s | IIR 0.027 s
+Stopband (worst of grid and exact edge): FIR meets 20 dB, margin 1.0000 dB | IIR meets 20 dB exactly (zero margin)
+Data use: design on XValid, evaluation on XTest
+
+Saved 14 JPG figures to:
+  C:\Users\muham\Desktop\rev2\SEDS_Output\Figures
+Saved tables, results and log to:
+  C:\Users\muham\Desktop\rev2\SEDS_Output\Results
+SEDS run finished: 29-Nov-2026 22:03:05

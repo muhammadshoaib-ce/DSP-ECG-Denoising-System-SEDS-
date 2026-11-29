@@ -1,0 +1,3 @@
+Filter,Method,Order,Mults_per_sample,Shift_samples,Shift_s,Linear_phase,GD_passband_min,GD_passband_max,Cutoff6dB_low_Hz,Cutoff6dB_high_Hz,Ripple_dB,Atten1_dB,Atten2_dB,Valid_samples
+FIR,Kaiser window,384,385,192,0.64,yes,192,192,1,39.99,0.996,21,41.43,640
+IIR,Butterworth HP + LP,14,29,8,0.027,no,9.6,69.5,0.9,39.14,0.772,20,20,840
