@@ -83,16 +83,13 @@ levelMembers = arrayfun(@(k) find(idx == k), 1:nLev, 'UniformOutput', false);
 show = cellfun(@(m) m(defaultSegment), levelMembers);
 
 if askSegments
-    prompts = arrayfun(@(k) sprintf('Segment for %g dB level (%d to %d):', levels(k), ...
-        levelMembers{k}(1), levelMembers{k}(end)), 1:nLev, 'UniformOutput', false);
-    answer  = inputdlg(prompts, 'Select ECG segments to plot', [1 55], cellstr(string(show)));
-    for k = 1:numel(answer)
-        n = str2double(answer{k});
-        if ismember(n, levelMembers{k})
-            show(k) = n;
+    picked = selectSegments(levels, levelMembers, show);   % slider dialog (end of file)
+    for k = 1:nLev
+        if ismember(picked(k), levelMembers{k})
+            show(k) = picked(k);
         else
-            warning('SEDS:segment', 'Invalid entry "%s" for %g dB, using segment %d.', ...
-                answer{k}, levels(k), show(k));
+            warning('SEDS:segment', 'Invalid entry %d for %g dB, using segment %d.', ...
+                picked(k), levels(k), show(k));
         end
     end
 end
@@ -667,3 +664,44 @@ end
 fprintf('Better on both metrics: %s\n', winner);
 fprintf('Cost per sample: FIR %d mults | IIR %d mults\n', firOrder + 1, 5*size(sosI, 1));
 fprintf('Figures: %s\nTables : %s\n', figDir, tableDir);
+
+%% ==============================
+%  LOCAL FUNCTION: SEGMENT SELECTION DIALOG
+%% ==============================
+function show = selectSegments(levels, members, show)
+% One slider and one number box per SNR level. Moving the slider changes
+% the number; typing a number moves the slider. Press OK to continue.
+% Closing the window keeps the default segments.
+nLev = numel(levels);
+fig  = uifigure('Name', 'Select ECG segments to plot', ...
+    'Position', [300 300 540 70 + 80*nLev]);
+ed = gobjects(nLev, 1);
+sl = gobjects(nLev, 1);
+for k = 1:nLev
+    lo = members{k}(1);
+    hi = members{k}(end);
+    y  = 60 + 80*(nLev - k);
+    uilabel(fig, 'Position', [20 y+45 500 22], 'Text', ...
+        sprintf('Segment for %g dB level (%d to %d):', levels(k), lo, hi));
+    ed(k) = uieditfield(fig, 'numeric', 'Position', [430 y+12 90 24], ...
+        'Limits', [lo hi], 'RoundFractionalValues', 'on', 'Value', show(k));
+    sl(k) = uislider(fig, 'Position', [20 y+25 390 3], 'Limits', [lo hi], ...
+        'Value', show(k), 'MajorTicks', [lo round((lo + hi)/2) hi]);
+    sl(k).ValueChangingFcn = @(~, e) set(ed(k), 'Value', round(e.Value));
+    sl(k).ValueChangedFcn  = @(s, ~) snapSlider(s, ed(k));
+    ed(k).ValueChangedFcn  = @(e, ~) set(sl(k), 'Value', e.Value);
+end
+uibutton(fig, 'Position', [430 15 90 28], 'Text', 'OK', ...
+    'ButtonPushedFcn', @(~, ~) uiresume(fig));
+uiwait(fig);
+if isvalid(fig)
+    show = round(arrayfun(@(e) e.Value, ed)).';
+    delete(fig);
+end
+end
+
+function snapSlider(s, ed)
+% Snap the slider to a whole segment number and update the number box
+s.Value  = round(s.Value);
+ed.Value = s.Value;
+end
