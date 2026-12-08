@@ -1,3 +1,0 @@
-Filter,Method,Order,Mults_implemented,Mults_alternative,Shift_samples,Shift_s,Linear_phase,GD_pass_min,GD_pass_max,Ripple_dB,Atten_low_dB,Atten_high_dB
-FIR,Kaiser window,390,391,196,195,0.65,yes,195,195,0.989,21.07,39.6
-IIR,Elliptic HP + LP,6,15,13,2,0.007,no,3.1,51.6,0.459,21.45,21.45
