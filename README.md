@@ -21,7 +21,7 @@ Department of Computer Engineering, Bahria University Islamabad
 
 <div align="center">
 
-<img src="assets/seds_banner.jpeg" alt="Simple ECG Denoising System" width="92%">
+<img src="assets/seds_banner.jpeg" alt="Simple ECG Denoising System" width="100%">
 
 </div>
 
